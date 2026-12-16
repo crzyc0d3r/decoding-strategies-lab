@@ -1,9 +1,6 @@
-# decoding-strategies-lab
+# Comparing text decoding strategies
 
-Four text-generation decoding strategies -- greedy, multinomial sampling,
-beam search, and contrastive search -- implemented from scratch on top of
-a tiny trained n-gram language model, so the algorithms themselves (not
-a large neural network) are what's on display.
+Compare greedy decoding, multinomial sampling, beam search and contrastive search on the same small trained n-gram model. Inspect how each strategy chooses the next token.
 
 ## Why
 
@@ -37,35 +34,20 @@ they can be compared side by side.
 
 ## How it works
 
-```mermaid
-flowchart LR
-    Corpus[lm/corpus.py] --> Model[lm/ngram_model.py<br/>NGramLanguageModel]
-
-    Model --> Greedy[decoding/greedy.py]
-    Model --> Sampling[decoding/sampling.py]
-    Model --> Beam[decoding/beam_search.py]
-    Model --> Contrastive[decoding/contrastive_search.py]
-
-    Embed[decoding/embeddings.py<br/>pseudo-embeddings] --> Contrastive
-
-    Greedy --> CLI[cli.py]
-    Sampling --> CLI
-    Beam --> CLI
-    Contrastive --> CLI
-```
+![Comparing text decoding strategies · Architecture and data flow](docs/architecture.svg)
 
 ## Code map
 
 | Path | Responsibility |
 |---|---|
-| `lm/corpus.py` | Small, intentionally repetitive built-in training text. |
-| `lm/ngram_model.py` | `NGramLanguageModel`: trains n-gram counts from the corpus and exposes `next_token_probs(context)`, the single interface every decoding strategy depends on. |
-| `decoding/greedy.py` | Always picks `argmax` of the next-token distribution. |
-| `decoding/sampling.py` | Multinomial sampling with a `temperature` parameter that reshapes the distribution before sampling. |
-| `decoding/beam_search.py` | Keeps the top `beam_width` cumulative-log-probability sequences alive at each step instead of one. |
-| `decoding/embeddings.py` | Deterministic hash-based pseudo-embeddings and cosine similarity, standing in for a real model's hidden states. |
-| `decoding/contrastive_search.py` | Balances next-token probability against a degeneration penalty (similarity to already-generated tokens) using `embeddings.py`. |
-| `cli.py` | Trains the model once and runs all four strategies on the same prompt, printing generated text and a simple repetition-rate metric for each. |
+| [`lm/corpus.py`](lm/corpus.py) | Small, intentionally repetitive built-in training text. |
+| [`lm/ngram_model.py`](lm/ngram_model.py) | `NGramLanguageModel`: trains n-gram counts from the corpus and exposes `next_token_probs(context)`, the single interface every decoding strategy depends on. |
+| [`decoding/greedy.py`](decoding/greedy.py) | Always picks `argmax` of the next-token distribution. |
+| [`decoding/sampling.py`](decoding/sampling.py) | Multinomial sampling with a `temperature` parameter that reshapes the distribution before sampling. |
+| [`decoding/beam_search.py`](decoding/beam_search.py) | Keeps the top `beam_width` cumulative-log-probability sequences alive at each step instead of one. |
+| [`decoding/embeddings.py`](decoding/embeddings.py) | Deterministic hash-based pseudo-embeddings and cosine similarity, standing in for a real model's hidden states. |
+| [`decoding/contrastive_search.py`](decoding/contrastive_search.py) | Balances next-token probability against a degeneration penalty (similarity to already-generated tokens) using `embeddings.py`. |
+| [`cli.py`](cli.py) | Trains the model once and runs all four strategies on the same prompt, printing generated text and a simple repetition-rate metric for each. |
 | `tests/` | Determinism, reproducibility, and quality-of-decoding checks (e.g. beam search finds an equal-or-better sequence than greedy; contrastive search reduces repetition vs. greedy). |
 
 ## Run it
